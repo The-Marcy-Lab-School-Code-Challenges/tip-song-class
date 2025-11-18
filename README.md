@@ -1,6 +1,6 @@
-## Code Challenge: Task Class
+# Code Challenge: Song Class
 
-### Instructions
+## Instructions
 
 1. Clone this assignment into your `tip-challenges` directory.
 2. Implement your solution in `index.js` using JavaScript.
@@ -10,64 +10,138 @@
 
 ---
 
-### Problem (edit `index.js`)
-**Instructions:** Create a Task class with the following specifications:
+## Problem (edit `index.js`)
 
-- **Instance Properties:**
-    - `title` (String, public, set by the constructor)
-    - `priority` (String, public, set by the constructor - e.g., "high", "medium", "low")
-    - `completed` (Boolean, *private*, starting value of `false`)
-    - `minutesSpent` (Number, *private*, starting value of `0`)
-- **Instance Methods:**
-    - "Getter" methods for the `completed` and `minutesSpent` private fields. Bonus points if you use the `get` syntax!
-    - `workOn(minutes)` - increases `minutesSpent` by `minutes`, then print `"Worked on {title} for {minutes} minutes. Total time: {minutesSpent} minutes"`.
-    - `complete()` - sets `completed` to `true`, then print `"{title} has been completed!"`.
-    - `isComplete()` - returns the value of `completed`.
-- **Static Properties:**
-    - `allTasks` (array tracking all created Tasks)
-- **Static Methods:**
-    - `getTotalTasks()` - returns count of all Tasks created
-    - `findByTitle(title)` - searches the `allTasks` array and returns matching Task
+Create a `Song` class with the following specifications:
 
-### Examples
+### Instance Properties
 
-```js
-// Creating a task
-const task = new Task("Wash dishes", "low");
-console.log(task.title);      // "Wash dishes"
-console.log(task.priority);   // "low"
+- `title` (String, public, set by the constructor)
+- `artist` (String, public, set by the constructor)
+- `playCount` (Number, *private*, starting value of `0`)
+- `rating` (Number, *private*, starting value of `0`)
 
-// Private fields cannot be accessed directly
-console.log(task.completed);     // undefined
-console.log(task.minutesSpent);  // undefined
+### Instance Methods
 
-// Getter examples
-console.log(task.completedStatus); // false
-console.log(task.timeSpent);       // 0
+- **Getter methods** for the `playCount` and `rating` private fields. Bonus points if you use the `get` syntax!
+- `play()` - increases `playCount` by `1`, then prints `"Now playing: {title} by {artist}"`.
+- `rate(stars)` - sets `rating` to `stars` (a number from 1-5), then prints `"You rated {title} {stars} stars"`.
+- `isPopular()` - returns `true` if `playCount` is `10` or more, `false` otherwise.
 
-// workOn examples
-task.workOn(30);
-// "Worked on Wash dishes for 30 minutes. Total time: 30 minutes"
+### Static Properties
 
-task.workOn(15);
-// "Worked on Wash dishes for 15 minutes. Total time: 45 minutes"
+- `playlist` (array tracking all created Songs)
 
-// complete example
-task.complete();
-// "Wash dishes has been completed!"
+### Static Methods
 
-console.log(task.isComplete()); // true
+- `getTotalSongs()` - returns count of all Songs created
+- `findByTitle(title)` - searches the `playlist` array and returns matching Song
 
-// Static property examples
-const t1 = new Task("Laundry", "medium");
-const t2 = new Task("Pay bills", "high");
+---
 
-console.log(Task.allTasks);
-// [ Task {...}, Task {...}, Task {...} ]
+## Usage Examples
 
-// Static method examples
-console.log(Task.getTotalTasks()); // 3
+### Creating Songs
 
-console.log(Task.findByTitle("Laundry"));
-// Returns the "Laundry" task instance
+```javascript
+const song1 = new Song("Bohemian Rhapsody", "Queen");
+const song2 = new Song("Stairway to Heaven", "Led Zeppelin");
+const song3 = new Song("Hotel California", "Eagles");
+
+// Access public properties
+console.log(song1.title);  // "Bohemian Rhapsody"
+console.log(song1.artist); // "Queen"
+```
+
+### Using Instance Methods
+
+```javascript
+// Play a song (increases playCount)
+song1.play();
+// Output: "Now playing: Bohemian Rhapsody by Queen"
+
+song1.play();
+song1.play();
+// Output: "Now playing: Bohemian Rhapsody by Queen" (each time)
+
+// Rate a song
+song1.rate(5);
+// Output: "You rated Bohemian Rhapsody 5 stars"
+
+song2.rate(4);
+// Output: "You rated Stairway to Heaven 4 stars"
+
+// Check if song is popular (10+ plays)
+console.log(song1.isPopular()); // false (only played 3 times)
+
+// Play more times to make it popular
+for (let i = 0; i < 7; i++) {
+  song1.play();
+}
+console.log(song1.isPopular()); // true (played 10+ times)
+```
+
+### Using Getter Methods
+
+```javascript
+// Access private fields through getters
+console.log(song1.playCount); // 10 (or current play count)
+console.log(song1.rating);    // 5
+
+// Note: Direct access to private fields should be undefined
+console.log(song1.#playCount); // SyntaxError or undefined (depending on implementation)
+```
+
+### Using Static Properties and Methods
+
+```javascript
+// Access the playlist (all created songs)
+console.log(Song.playlist);
+// [song1, song2, song3]
+
+// Get total number of songs
+console.log(Song.getTotalSongs()); // 3
+
+// Find a song by title
+const found = Song.findByTitle("Stairway to Heaven");
+console.log(found);           // song2 object
+console.log(found.artist);    // "Led Zeppelin"
+
+// Search for non-existent song
+const notFound = Song.findByTitle("Never Gonna Give You Up");
+console.log(notFound); // undefined
+```
+
+### Complete Example
+
+```javascript
+// Create some songs
+const song1 = new Song("Bohemian Rhapsody", "Queen");
+const song2 = new Song("Stairway to Heaven", "Led Zeppelin");
+
+// Play songs multiple times
+song1.play(); // "Now playing: Bohemian Rhapsody by Queen"
+song1.play();
+song2.play(); // "Now playing: Stairway to Heaven by Led Zeppelin"
+
+// Rate the songs
+song1.rate(5); // "You rated Bohemian Rhapsody 5 stars"
+song2.rate(4); // "You rated Stairway to Heaven 4 stars"
+
+// Check popularity
+console.log(song1.isPopular()); // false (only 2 plays)
+console.log(song2.isPopular()); // false (only 1 play)
+
+// Access play counts and ratings
+console.log(song1.playCount); // 2
+console.log(song1.rating);    // 5
+console.log(song2.playCount); // 1
+console.log(song2.rating);    // 4
+
+// Use static methods
+console.log(Song.getTotalSongs()); // 2
+console.log(Song.playlist.length); // 2
+
+const found = Song.findByTitle("Bohemian Rhapsody");
+console.log(found === song1); // true
 ```

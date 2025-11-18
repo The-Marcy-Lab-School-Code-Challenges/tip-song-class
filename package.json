@@ -1,8 +1,8 @@
 {
-  "name": "tip-task-class",
+  "name": "tip-song-class",
   "version": "1.0.0",
   "private": true,
-  "description": "Task Class coding challenge with Jest tests",
+  "description": "Song Class coding challenge with Jest tests",
   "main": "index.js",
   "scripts": {
     "test": "jest --runInBand",

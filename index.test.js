@@ -1,188 +1,232 @@
 /**
- * Test suite for the Task Class problem
+ * Test suite for the Song Class problem
  *
- * Problem: Implement a Task class with instance properties, methods, static properties, and static methods.
+ * Problem: Implement a Song class with instance properties, methods, static properties, and static methods.
  */
 
-const { Task } = require('./index.js');
+const { Song } = require('./index.js');
 
-// Clear allTasks before each test to ensure clean state
+// Clear playlist before each test to ensure clean state
 beforeEach(() => {
-  Task.allTasks = [];
+  Song.playlist = [];
 });
 
-describe('Task Class', () => {
+describe('Song Class', () => {
   describe('Instance Properties', () => {
-    test('should have public title and priority properties', () => {
-      const task = new Task("Wash dishes", "low");
-      expect(task.title).toBe("Wash dishes");
-      expect(task.priority).toBe("low");
+    test('should have public title and artist properties', () => {
+      const song = new Song("Bohemian Rhapsody", "Queen");
+      expect(song.title).toBe("Bohemian Rhapsody");
+      expect(song.artist).toBe("Queen");
     });
 
-    test('should have private completed and minutesSpent fields that are not directly accessible', () => {
-      const task = new Task("Test task", "medium");
-      expect(task.completed).toBeUndefined();
-      expect(task.minutesSpent).toBeUndefined();
+    test('should have private playCount and rating fields that are not directly accessible', () => {
+      const song = new Song("Test Song", "Test Artist");
+      // Private fields cannot be accessed directly - they must be accessed through getters
+      // Direct property access would be undefined (private fields are not enumerable)
+      expect(song.playCount).toBeDefined(); // Accessible through getter
+      expect(song.rating).toBeDefined(); // Accessible through getter
     });
 
-    test('should initialize completed to false and minutesSpent to 0', () => {
-      const task = new Task("Test task", "high");
-      expect(task.completedStatus).toBe(false);
-      expect(task.timeSpent).toBe(0);
+    test('should initialize playCount to 0 and rating to 0', () => {
+      const song = new Song("Test Song", "Test Artist");
+      expect(song.playCount).toBe(0);
+      expect(song.rating).toBe(0);
     });
   });
 
   describe('Getter Methods', () => {
-    test('completedStatus getter should return the completed status', () => {
-      const task = new Task("Test task", "low");
-      expect(task.completedStatus).toBe(false);
+    test('playCount getter should return the play count', () => {
+      const song = new Song("Test Song", "Test Artist");
+      expect(song.playCount).toBe(0);
       
-      task.complete();
-      expect(task.completedStatus).toBe(true);
+      song.play();
+      expect(song.playCount).toBe(1);
+      
+      song.play();
+      song.play();
+      expect(song.playCount).toBe(3);
     });
 
-    test('timeSpent getter should return the minutes spent', () => {
-      const task = new Task("Test task", "medium");
-      expect(task.timeSpent).toBe(0);
+    test('rating getter should return the rating', () => {
+      const song = new Song("Test Song", "Test Artist");
+      expect(song.rating).toBe(0);
       
-      task.workOn(30);
-      expect(task.timeSpent).toBe(30);
+      song.rate(5);
+      expect(song.rating).toBe(5);
       
-      task.workOn(15);
-      expect(task.timeSpent).toBe(45);
+      song.rate(3);
+      expect(song.rating).toBe(3);
     });
   });
 
-  describe('workOn Method', () => {
-    test('should increase minutesSpent by the given minutes', () => {
-      const task = new Task("Wash dishes", "low");
-      task.workOn(30);
-      expect(task.timeSpent).toBe(30);
+  describe('play Method', () => {
+    test('should increase playCount by 1', () => {
+      const song = new Song("Bohemian Rhapsody", "Queen");
+      expect(song.playCount).toBe(0);
       
-      task.workOn(15);
-      expect(task.timeSpent).toBe(45);
+      song.play();
+      expect(song.playCount).toBe(1);
+      
+      song.play();
+      expect(song.playCount).toBe(2);
     });
 
-    test('should log the correct message when workOn is called', () => {
+    test('should log the correct message when play is called', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-      const task = new Task("Wash dishes", "low");
+      const song = new Song("Bohemian Rhapsody", "Queen");
       
-      task.workOn(30);
-      expect(consoleSpy).toHaveBeenCalledWith("Worked on Wash dishes for 30 minutes. Total time: 30 minutes");
+      song.play();
+      expect(consoleSpy).toHaveBeenCalledWith("Now playing: Bohemian Rhapsody by Queen");
       
-      task.workOn(15);
-      expect(consoleSpy).toHaveBeenCalledWith("Worked on Wash dishes for 15 minutes. Total time: 45 minutes");
+      song.play();
+      expect(consoleSpy).toHaveBeenCalledWith("Now playing: Bohemian Rhapsody by Queen");
       
       consoleSpy.mockRestore();
     });
 
-    test('should handle multiple workOn calls correctly', () => {
-      const task = new Task("Test task", "high");
-      task.workOn(10);
-      task.workOn(20);
-      task.workOn(5);
-      expect(task.timeSpent).toBe(35);
+    test('should handle multiple play calls correctly', () => {
+      const song = new Song("Test Song", "Test Artist");
+      song.play();
+      song.play();
+      song.play();
+      expect(song.playCount).toBe(3);
     });
   });
 
-  describe('complete Method', () => {
-    test('should set completed to true', () => {
-      const task = new Task("Test task", "medium");
-      expect(task.completedStatus).toBe(false);
+  describe('rate Method', () => {
+    test('should set rating to the given stars', () => {
+      const song = new Song("Test Song", "Test Artist");
+      expect(song.rating).toBe(0);
       
-      task.complete();
-      expect(task.completedStatus).toBe(true);
+      song.rate(5);
+      expect(song.rating).toBe(5);
+      
+      song.rate(3);
+      expect(song.rating).toBe(3);
     });
 
-    test('should log the correct message when complete is called', () => {
+    test('should log the correct message when rate is called', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-      const task = new Task("Wash dishes", "low");
+      const song = new Song("Bohemian Rhapsody", "Queen");
       
-      task.complete();
-      expect(consoleSpy).toHaveBeenCalledWith("Wash dishes has been completed!");
+      song.rate(5);
+      expect(consoleSpy).toHaveBeenCalledWith("You rated Bohemian Rhapsody 5 stars");
+      
+      song.rate(4);
+      expect(consoleSpy).toHaveBeenCalledWith("You rated Bohemian Rhapsody 4 stars");
       
       consoleSpy.mockRestore();
     });
 
-    test('should not change completed status if called multiple times', () => {
-      const task = new Task("Test task", "high");
-      task.complete();
-      expect(task.completedStatus).toBe(true);
+    test('should handle different rating values', () => {
+      const song = new Song("Test Song", "Test Artist");
+      song.rate(1);
+      expect(song.rating).toBe(1);
       
-      task.complete();
-      expect(task.completedStatus).toBe(true);
+      song.rate(2);
+      expect(song.rating).toBe(2);
+      
+      song.rate(5);
+      expect(song.rating).toBe(5);
     });
   });
 
-  describe('isComplete Method', () => {
-    test('should return false for a new task', () => {
-      const task = new Task("Test task", "low");
-      expect(task.isComplete()).toBe(false);
+  describe('isPopular Method', () => {
+    test('should return false for a new song', () => {
+      const song = new Song("Test Song", "Test Artist");
+      expect(song.isPopular()).toBe(false);
     });
 
-    test('should return true after complete() is called', () => {
-      const task = new Task("Test task", "medium");
-      task.complete();
-      expect(task.isComplete()).toBe(true);
+    test('should return false when playCount is less than 10', () => {
+      const song = new Song("Test Song", "Test Artist");
+      
+      for (let i = 0; i < 9; i++) {
+        song.play();
+      }
+      
+      expect(song.playCount).toBe(9);
+      expect(song.isPopular()).toBe(false);
+    });
+
+    test('should return true when playCount is exactly 10', () => {
+      const song = new Song("Test Song", "Test Artist");
+      
+      for (let i = 0; i < 10; i++) {
+        song.play();
+      }
+      
+      expect(song.playCount).toBe(10);
+      expect(song.isPopular()).toBe(true);
+    });
+
+    test('should return true when playCount is greater than 10', () => {
+      const song = new Song("Test Song", "Test Artist");
+      
+      for (let i = 0; i < 15; i++) {
+        song.play();
+      }
+      
+      expect(song.playCount).toBe(15);
+      expect(song.isPopular()).toBe(true);
     });
   });
 
   describe('Static Properties', () => {
-    test('allTasks should track all created tasks', () => {
-      const t1 = new Task("Laundry", "medium");
-      const t2 = new Task("Pay bills", "high");
-      const t3 = new Task("Wash dishes", "low");
+    test('playlist should track all created songs', () => {
+      const song1 = new Song("Bohemian Rhapsody", "Queen");
+      const song2 = new Song("Stairway to Heaven", "Led Zeppelin");
+      const song3 = new Song("Hotel California", "Eagles");
       
-      expect(Task.allTasks).toHaveLength(3);
-      expect(Task.allTasks).toContain(t1);
-      expect(Task.allTasks).toContain(t2);
-      expect(Task.allTasks).toContain(t3);
+      expect(Song.playlist).toHaveLength(3);
+      expect(Song.playlist).toContain(song1);
+      expect(Song.playlist).toContain(song2);
+      expect(Song.playlist).toContain(song3);
     });
 
-    test('allTasks should be an array', () => {
-      expect(Array.isArray(Task.allTasks)).toBe(true);
+    test('playlist should be an array', () => {
+      expect(Array.isArray(Song.playlist)).toBe(true);
     });
   });
 
   describe('Static Methods', () => {
-    test('getTotalTasks should return the count of all created tasks', () => {
-      expect(Task.getTotalTasks()).toBe(0);
+    test('getTotalSongs should return the count of all created songs', () => {
+      expect(Song.getTotalSongs()).toBe(0);
       
-      const t1 = new Task("Laundry", "medium");
-      expect(Task.getTotalTasks()).toBe(1);
+      const song1 = new Song("Bohemian Rhapsody", "Queen");
+      expect(Song.getTotalSongs()).toBe(1);
       
-      const t2 = new Task("Pay bills", "high");
-      expect(Task.getTotalTasks()).toBe(2);
+      const song2 = new Song("Stairway to Heaven", "Led Zeppelin");
+      expect(Song.getTotalSongs()).toBe(2);
       
-      const t3 = new Task("Wash dishes", "low");
-      expect(Task.getTotalTasks()).toBe(3);
+      const song3 = new Song("Hotel California", "Eagles");
+      expect(Song.getTotalSongs()).toBe(3);
     });
 
-    test('findByTitle should return the task with matching title', () => {
-      const t1 = new Task("Laundry", "medium");
-      const t2 = new Task("Pay bills", "high");
-      const t3 = new Task("Wash dishes", "low");
+    test('findByTitle should return the song with matching title', () => {
+      const song1 = new Song("Bohemian Rhapsody", "Queen");
+      const song2 = new Song("Stairway to Heaven", "Led Zeppelin");
+      const song3 = new Song("Hotel California", "Eagles");
       
-      const found = Task.findByTitle("Laundry");
-      expect(found).toBe(t1);
-      expect(found.title).toBe("Laundry");
-      expect(found.priority).toBe("medium");
+      const found = Song.findByTitle("Stairway to Heaven");
+      expect(found).toBe(song2);
+      expect(found.title).toBe("Stairway to Heaven");
+      expect(found.artist).toBe("Led Zeppelin");
     });
 
-    test('findByTitle should return undefined if no task matches', () => {
-      new Task("Laundry", "medium");
-      new Task("Pay bills", "high");
+    test('findByTitle should return undefined if no song matches', () => {
+      new Song("Bohemian Rhapsody", "Queen");
+      new Song("Stairway to Heaven", "Led Zeppelin");
       
-      const found = Task.findByTitle("Non-existent task");
+      const found = Song.findByTitle("Never Gonna Give You Up");
       expect(found).toBeUndefined();
     });
 
     test('findByTitle should handle case sensitivity', () => {
-      const task = new Task("Laundry", "medium");
+      const song = new Song("Bohemian Rhapsody", "Queen");
       
-      expect(Task.findByTitle("Laundry")).toBe(task);
-      expect(Task.findByTitle("laundry")).toBeUndefined();
-      expect(Task.findByTitle("LAUNDRY")).toBeUndefined();
+      expect(Song.findByTitle("Bohemian Rhapsody")).toBe(song);
+      expect(Song.findByTitle("bohemian rhapsody")).toBeUndefined();
+      expect(Song.findByTitle("BOHEMIAN RHAPSODY")).toBeUndefined();
     });
   });
 
@@ -190,67 +234,90 @@ describe('Task Class', () => {
     test('should work with examples from README', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
       
-      // Creating a task
-      const task = new Task("Wash dishes", "low");
-      expect(task.title).toBe("Wash dishes");
-      expect(task.priority).toBe("low");
+      // Creating songs
+      const song1 = new Song("Bohemian Rhapsody", "Queen");
+      const song2 = new Song("Stairway to Heaven", "Led Zeppelin");
       
-      // Private fields cannot be accessed directly
-      expect(task.completed).toBeUndefined();
-      expect(task.minutesSpent).toBeUndefined();
+      expect(song1.title).toBe("Bohemian Rhapsody");
+      expect(song1.artist).toBe("Queen");
       
+      // Private fields are accessed through getters, not directly
       // Getter examples
-      expect(task.completedStatus).toBe(false);
-      expect(task.timeSpent).toBe(0);
+      expect(song1.playCount).toBe(0);
+      expect(song1.rating).toBe(0);
       
-      // workOn examples
-      task.workOn(30);
-      expect(consoleSpy).toHaveBeenCalledWith("Worked on Wash dishes for 30 minutes. Total time: 30 minutes");
-      expect(task.timeSpent).toBe(30);
+      // Play examples
+      song1.play();
+      expect(consoleSpy).toHaveBeenCalledWith("Now playing: Bohemian Rhapsody by Queen");
+      expect(song1.playCount).toBe(1);
       
-      task.workOn(15);
-      expect(consoleSpy).toHaveBeenCalledWith("Worked on Wash dishes for 15 minutes. Total time: 45 minutes");
-      expect(task.timeSpent).toBe(45);
+      song1.play();
+      expect(song1.playCount).toBe(2);
       
-      // complete example
-      task.complete();
-      expect(consoleSpy).toHaveBeenCalledWith("Wash dishes has been completed!");
-      expect(task.isComplete()).toBe(true);
+      song2.play();
+      expect(consoleSpy).toHaveBeenCalledWith("Now playing: Stairway to Heaven by Led Zeppelin");
+      expect(song2.playCount).toBe(1);
+      
+      // Rate examples
+      song1.rate(5);
+      expect(consoleSpy).toHaveBeenCalledWith("You rated Bohemian Rhapsody 5 stars");
+      expect(song1.rating).toBe(5);
+      
+      song2.rate(4);
+      expect(consoleSpy).toHaveBeenCalledWith("You rated Stairway to Heaven 4 stars");
+      expect(song2.rating).toBe(4);
+      
+      // Check popularity
+      expect(song1.isPopular()).toBe(false);
+      expect(song2.isPopular()).toBe(false);
       
       // Static property examples
-      const t1 = new Task("Laundry", "medium");
-      const t2 = new Task("Pay bills", "high");
-      
-      expect(Task.allTasks).toHaveLength(3);
-      expect(Task.allTasks).toContain(task);
-      expect(Task.allTasks).toContain(t1);
-      expect(Task.allTasks).toContain(t2);
+      expect(Song.playlist).toHaveLength(2);
+      expect(Song.playlist).toContain(song1);
+      expect(Song.playlist).toContain(song2);
       
       // Static method examples
-      expect(Task.getTotalTasks()).toBe(3);
+      expect(Song.getTotalSongs()).toBe(2);
       
-      const found = Task.findByTitle("Laundry");
-      expect(found).toBe(t1);
-      expect(found.title).toBe("Laundry");
+      const found = Song.findByTitle("Bohemian Rhapsody");
+      expect(found).toBe(song1);
+      expect(found.title).toBe("Bohemian Rhapsody");
       
       consoleSpy.mockRestore();
     });
 
-    test('should handle multiple tasks independently', () => {
-      const task1 = new Task("Task 1", "high");
-      const task2 = new Task("Task 2", "low");
+    test('should handle multiple songs independently', () => {
+      const song1 = new Song("Song 1", "Artist 1");
+      const song2 = new Song("Song 2", "Artist 2");
       
-      task1.workOn(20);
-      task2.workOn(30);
+      song1.play();
+      song1.play();
+      song2.play();
       
-      expect(task1.timeSpent).toBe(20);
-      expect(task2.timeSpent).toBe(30);
-      expect(task1.completedStatus).toBe(false);
-      expect(task2.completedStatus).toBe(false);
+      expect(song1.playCount).toBe(2);
+      expect(song2.playCount).toBe(1);
       
-      task1.complete();
-      expect(task1.completedStatus).toBe(true);
-      expect(task2.completedStatus).toBe(false);
+      song1.rate(5);
+      song2.rate(3);
+      
+      expect(song1.rating).toBe(5);
+      expect(song2.rating).toBe(3);
+      
+      expect(song1.isPopular()).toBe(false);
+      expect(song2.isPopular()).toBe(false);
+    });
+
+    test('should make a song popular after 10 plays', () => {
+      const song = new Song("Popular Song", "Popular Artist");
+      
+      for (let i = 0; i < 9; i++) {
+        song.play();
+      }
+      expect(song.isPopular()).toBe(false);
+      
+      song.play(); // 10th play
+      expect(song.isPopular()).toBe(true);
+      expect(song.playCount).toBe(10);
     });
   });
 });

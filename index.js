@@ -1,16 +1,12 @@
 /**
- * Task Class
+ * Song Class
  * 
- * A class to manage tasks with title, priority, completion status, and time tracking.
+ * A class to manage songs with title, artist, play count, and rating.
  */
 
-class Task {
- //write your code here
- 
+class Song {
+  //write your code here
 }
 
-//Test class with examples below:
-
-
-// Export the Task class for testing
-module.exports = { Task };
+// Export the Song class for testing
+module.exports = { Song };
